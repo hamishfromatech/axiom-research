@@ -1,0 +1,3 @@
+{"id": "grad-checkpointing", "prompt": "Explain in two sentences why gradient checkpointing reduces GPU memory during fine-tuning."}
+{"id": "peak-vram", "prompt": "Write a short Python function that returns the peak GPU memory allocated in bytes, using torch.cuda. Include the reset call."}
+{"id": "qlora-arithmetic", "prompt": "A model has 7.6 billion parameters and is loaded in 4-bit precision. Estimate the memory taken by the weights in gigabytes, and show the arithmetic."}

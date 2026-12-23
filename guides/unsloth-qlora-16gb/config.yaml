@@ -1,0 +1,93 @@
+# AXI-2 R1 — Unsloth QLoRA on one RTX 5060 Ti 16 GB (Blackwell, sm_120).
+#
+# Parsed by qlora_common.py, which supports only a strict YAML subset:
+# nested mappings, lists of scalars, quoted strings, ints, floats,
+# true/false, null/~, and comments. No anchors, aliases or flow mappings.
+#
+# Every field below is either read from the pinned artefact (parameter count,
+# row count, commit sha, licence) or is a choice this recipe makes and the
+# README defends. Nothing here asserts what the GPU box will report at run
+# time; those values are recorded by train_qlora.py into runs/<id>/.
+
+run:
+  id: r1-qwen25-7b-r16-s2048
+  seed: 3407
+  output_dir: runs/r1-qwen25-7b-r16-s2048
+
+model:
+  name: unsloth/Qwen2.5-7B-Instruct
+  # Commit sha read from the Hugging Face API on 2026-12-03.
+  revision: a75c9dc945567a9b6f568b8503a0307731607bee
+  tokenizer_revision: a75c9dc945567a9b6f568b8503a0307731607bee
+  license: Apache-2.0
+  # safetensors metadata total, read from the model repo on 2026-12-03.
+  params: 7615616512
+  load_in_4bit: true
+  dtype: bfloat16
+  max_seq_length: 2048
+  # Informational only: the tokenizer's own Jinja template is applied at run
+  # time and its sha256 is written into data/manifest.json.
+  chat_template: qwen2.5-chatml
+
+quantization:
+  quant_type: nf4
+  use_double_quant: true
+  compute_dtype: bfloat16
+
+lora:
+  r: 16
+  alpha: 32
+  dropout: 0.0
+  bias: none
+  use_rslora: false
+  target_modules:
+    - q_proj
+    - k_proj
+    - v_proj
+    - o_proj
+    - gate_proj
+    - up_proj
+    - down_proj
+  gradient_checkpointing: unsloth
+
+data:
+  dataset: yahma/alpaca-cleaned
+  # Commit sha read from the Hugging Face API on 2026-12-03.
+  revision: 12567cabf869d7c92e573c7c783905fc160e9639
+  split: train
+  license: CC-BY-4.0
+  # Row count read from the datasets-server size endpoint on 2026-12-03.
+  rows: 51760
+  # null = use every row after the held-out split. Set an integer for smoke runs.
+  max_samples: null
+  eval_size: 256
+  packing: true
+  fixture_jsonl: fixtures/sample_raw.jsonl
+  num_workers: 4
+
+training:
+  per_device_train_batch_size: 1
+  gradient_accumulation_steps: 8
+  num_train_epochs: 1
+  learning_rate: 0.0002
+  lr_scheduler_type: cosine
+  warmup_ratio: 0.05
+  weight_decay: 0.01
+  max_grad_norm: 1.0
+  optim: adamw_8bit
+  logging_steps: 10
+  save_strategy: "no"
+  report_to: none
+  bf16: true
+  fp16: false
+
+eval:
+  max_new_tokens: 256
+  prompts_file: fixtures/eval_prompts.jsonl
+  temperature: 0.0
+
+export:
+  merged_dir: exports/merged-16bit
+  gguf_dir: exports/gguf
+  quantization_method: q4_k_m
+  maximum_memory_usage: 0.75

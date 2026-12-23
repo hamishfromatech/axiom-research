@@ -1,0 +1,5 @@
+# Run artefacts and exports never belong in git (see ../../AGENTS.md).
+runs/
+exports/
+.venv/
+__pycache__/

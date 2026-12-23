@@ -1,0 +1,27 @@
+# AXI-2 R1 — pinned stack for one RTX 5060 Ti 16 GB (Blackwell, sm_120).
+#
+# Python 3.12 (Unsloth documents 3.11–3.13; the cu128 torch index publishes cp312).
+# Install torch first from the CUDA 12.8 index, then this file:
+#
+#   pip install --index-url https://download.pytorch.org/whl/cu128 torch==2.11.0
+#   pip install -r requirements.txt
+#
+# Pins are chosen to sit inside unsloth 2026.11.13's declared ranges
+# (torch <2.15, transformers <=5.17.0, trl <=1.15.0, datasets <5.0.0), read from
+# https://pypi.org/pypi/unsloth/json on 2026-12-03. They are the intent; the
+# versions that actually resolve are recorded in train_summary.json at run time.
+
+torch==2.11.0
+unsloth==2026.11.13
+unsloth_zoo==2026.11.13
+transformers==5.17.0
+trl==1.15.0
+datasets==4.8.5
+bitsandbytes==0.50.2
+peft==0.22.0
+accelerate==1.16.0
+
+# Optional, not required. Unsloth falls back to PyTorch SDPA without it.
+# The Blackwell guide calls xformers faster and lighter; adding it changes the
+# recorded peak VRAM and throughput, so note it in the run row if you install it.
+# xformers==0.0.35
